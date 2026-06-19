@@ -1,0 +1,6 @@
+{
+  "name": "SAIDAI IMRAN PUBLIC CONNECT",
+  "description": "A citizen engagement, welfare, membership and public service platform designed to connect people with opportunities, services, events and community initiatives.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
