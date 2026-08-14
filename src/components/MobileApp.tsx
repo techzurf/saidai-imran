@@ -30,7 +30,10 @@ import {
   BookOpen, 
   X,
   Languages,
-  ShieldCheck
+  ShieldCheck,
+  ArrowLeft,
+  Share2,
+  Search
 } from 'lucide-react';
 import { 
   UserProfile, 
@@ -47,6 +50,7 @@ import {
   LeaderboardRow
 } from '../types';
 import { TAMIL_NADU_GEOGRAPHY, VOLUNTEER_LEADERBOARD, INITIAL_COURSES } from '../data';
+import { DedicatedSubPages, SubPageType } from './DedicatedSubPages';
 
 interface MobileAppProps {
   language: Language;
@@ -123,8 +127,10 @@ export function MobileApp({
   const [regWard, setRegWard] = useState('Ward 2');
   const [regAvatar, setRegAvatar] = useState('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150');
 
-  // Interactive Sub-Module Modal overlays
-  const [activeSubModal, setActiveSubModal] = useState<'none' | 'grievance' | 'blood' | 'jobs' | 'businesses' | 'donations' | 'training' | 'referrals' | 'ticket-qr'>('none');
+  // Interactive Dedicated Sub-Pages
+  const [activeSubModal, setActiveSubModal] = useState<'none' | 'grievance' | 'blood' | 'jobs' | 'businesses' | 'donations' | 'training' | 'referrals' | 'ticket-qr' | 'news-detail' | 'event-detail'>('none');
+  const [selectedNews, setSelectedNews] = useState<Announcement | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<EventEntity | null>(null);
   
   // Sub-Module State variables
   // Grievance Form
@@ -632,6 +638,61 @@ export function MobileApp({
     );
   }
 
+  // If sub-page / feature form is active, render dedicated full-screen page
+  if (activeSubModal !== 'none') {
+    return (
+      <DedicatedSubPages
+        activeSubModal={activeSubModal}
+        setActiveSubModal={setActiveSubModal}
+        currentUser={currentUser}
+        language={language}
+        onLanguageToggle={onLanguageToggle}
+        selectedNews={selectedNews}
+        selectedEvent={selectedEvent}
+        setSelectedEvent={setSelectedEvent}
+        selectedTicketEventId={selectedTicketEventId}
+        setSelectedTicketEventId={setSelectedTicketEventId}
+        events={events}
+        announcements={announcements}
+        grievances={grievances}
+        griTitle={griTitle}
+        setGriTitle={setGriTitle}
+        griCategory={griCategory}
+        setGriCategory={setGriCategory}
+        griPhoto={griPhoto}
+        setGriPhoto={setGriPhoto}
+        griDesc={griDesc}
+        setGriDesc={setGriDesc}
+        griSuccess={griSuccess}
+        handleGrievanceSubmit={handleGrievanceSubmit}
+        bloodDonors={bloodDonors}
+        bloodRegSuccess={bloodRegSuccess}
+        selectedBloodGroup={selectedBloodGroup}
+        setSelectedBloodGroup={setSelectedBloodGroup}
+        selectedBloodDistrict={selectedBloodDistrict}
+        setSelectedBloodDistrict={setSelectedBloodDistrict}
+        handleAddBloodDonorSelf={handleAddBloodDonorSelf}
+        jobs={jobs}
+        selectedJobCategory={selectedJobCategory}
+        setSelectedJobCategory={setSelectedJobCategory}
+        businesses={businesses}
+        bizSearch={bizSearch}
+        setBizSearch={setBizSearch}
+        featuredFilter={featuredFilter}
+        setFeaturedFilter={setFeaturedFilter}
+        campaigns={campaigns}
+        selectedCampaignId={selectedCampaignId}
+        setSelectedCampaignId={setSelectedCampaignId}
+        selectedCampaignTitle={selectedCampaignTitle}
+        setSelectedCampaignTitle={setSelectedCampaignTitle}
+        donationAmount={donationAmount}
+        setDonationAmount={setDonationAmount}
+        donationSuccess={donationSuccess}
+        handleMakeDonation={handleMakeDonation}
+      />
+    );
+  }
+
   // Active Member/Authenticated user App views
   return (
     <div className="bg-[#F8F9FA] w-full h-full flex flex-col justify-between relative overflow-hidden font-sans select-none">
@@ -859,7 +920,14 @@ export function MobileApp({
               </div>
 
               {announcements.slice(0, 2).map(ann => (
-                <div key={ann.id} className="bg-white p-3 rounded-xl border border-slate-100 flex space-x-3 hover:border-slate-300 transition">
+                <div 
+                  key={ann.id} 
+                  onClick={() => {
+                    setSelectedNews(ann);
+                    setActiveSubModal('news-detail');
+                  }}
+                  className="bg-white p-3 rounded-xl border border-slate-100 flex space-x-3 hover:border-slate-300 transition cursor-pointer active:scale-[0.99]"
+                >
                   {ann.imageUrl && (
                     <img 
                       src={ann.imageUrl} 
@@ -912,7 +980,14 @@ export function MobileApp({
             </h3>
 
             {announcements.map(ann => (
-              <div key={ann.id} className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-md transition">
+              <div 
+                key={ann.id} 
+                onClick={() => {
+                  setSelectedNews(ann);
+                  setActiveSubModal('news-detail');
+                }}
+                className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer active:scale-[0.99]"
+              >
                 {ann.imageUrl && (
                   <img 
                     src={ann.imageUrl} 
@@ -958,14 +1033,23 @@ export function MobileApp({
             {events.map(evt => {
               const isRegistered = registeredEvents.includes(evt.id);
               return (
-                <div key={evt.id} className="bg-white rounded-2xl p-3 border border-slate-100 hover:border-slate-300 transition space-y-3 shadow-xs">
+                <div 
+                  key={evt.id} 
+                  className="bg-white rounded-2xl p-3 border border-slate-100 hover:border-slate-300 transition space-y-3 shadow-xs"
+                >
                   
-                  <div className="flex justify-between items-start">
+                  <div 
+                    onClick={() => {
+                      setSelectedEvent(evt);
+                      setActiveSubModal('event-detail');
+                    }}
+                    className="flex justify-between items-start cursor-pointer"
+                  >
                     <div className="space-y-1">
                       <span className="bg-zinc-800 text-white font-mono text-[8px] font-bold px-1.5 py-0.5 rounded">
                         {evt.category}
                       </span>
-                      <h4 className="font-extrabold text-slate-800 text-xs leading-tight">
+                      <h4 className="font-extrabold text-slate-800 text-xs leading-tight hover:text-[#D62828] transition">
                         {language === 'en' ? evt.title : evt.titleTa}
                       </h4>
                     </div>
@@ -976,7 +1060,13 @@ export function MobileApp({
                     </div>
                   </div>
 
-                  <p className="text-[10px] text-slate-600 font-sans">
+                  <p 
+                    onClick={() => {
+                      setSelectedEvent(evt);
+                      setActiveSubModal('event-detail');
+                    }}
+                    className="text-[10px] text-slate-600 font-sans cursor-pointer line-clamp-2"
+                  >
                     {language === 'en' ? evt.description : evt.descriptionTa}
                   </p>
 
@@ -988,25 +1078,37 @@ export function MobileApp({
                   <div className="flex justify-between items-center">
                     <span className="text-[9px] text-[#28A745] font-semibold">{evt.registeredCount + (isRegistered ? 1 : 0)} Citizens Registered</span>
                     
-                    {isRegistered ? (
-                      <button 
+                    <div className="flex items-center space-x-1.5">
+                      <button
                         onClick={() => {
-                          setSelectedTicketEventId(evt.id);
-                          setActiveSubModal('ticket-qr');
+                          setSelectedEvent(evt);
+                          setActiveSubModal('event-detail');
                         }}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[9px] uppercase px-3 py-1.5 rounded-lg flex items-center space-x-1"
+                        className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[9px] uppercase px-2.5 py-1.5 rounded-lg transition"
                       >
-                        <QrCode size={11} />
-                        <span>View Card QR</span>
+                        Details
                       </button>
-                    ) : (
-                      <button 
-                        onClick={() => handleBookEvent(evt.id)}
-                        className="bg-[#D62828] hover:bg-[#121212] text-white font-bold text-[9px] uppercase px-3 py-1.5 rounded-lg transition"
-                      >
-                        {dict.registerWelfare}
-                      </button>
-                    )}
+
+                      {isRegistered ? (
+                        <button 
+                          onClick={() => {
+                            setSelectedTicketEventId(evt.id);
+                            setActiveSubModal('ticket-qr');
+                          }}
+                          className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[9px] uppercase px-3 py-1.5 rounded-lg flex items-center space-x-1"
+                        >
+                          <QrCode size={11} />
+                          <span>View Pass</span>
+                        </button>
+                      ) : (
+                        <button 
+                          onClick={() => handleBookEvent(evt.id)}
+                          className="bg-[#D62828] hover:bg-[#121212] text-white font-bold text-[9px] uppercase px-3 py-1.5 rounded-lg transition"
+                        >
+                          {dict.registerWelfare}
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                 </div>
@@ -1255,684 +1357,6 @@ export function MobileApp({
           </button>
         </div>
       </footer>
-
-      {/* INTERACTIVE SUB-MODAL OVERLAYS (SIMULATING MOBILE POPUPS WITH DEEP UX DETAILED LOGS) */}
-      
-      {/* 2. Grievance Portal Box */}
-      {activeSubModal === 'grievance' && (
-        <div className="absolute inset-0 bg-[#121212]/80 backdrop-blur-xs z-40 flex flex-col justify-end">
-          <div className="bg-white rounded-t-3xl p-4 space-y-4 max-h-[85%] overflow-y-auto no-scrollbar font-medium">
-            
-            <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-              <h4 className="font-display font-extrabold text-[#121212] text-xs uppercase tracking-wide flex items-center space-x-1.5">
-                <AlertTriangle className="text-brand-red" size={15} />
-                <span>Submit Regional Grievance Box</span>
-              </h4>
-              <button 
-                onClick={() => setActiveSubModal('none')}
-                className="text-slate-400 hover:text-slate-600 transition"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {griSuccess ? (
-              <div className="text-center p-6 space-y-2">
-                <div className="bg-[#28A745]/10 text-[#28A745] h-10 w-10 rounded-full flex items-center justify-center mx-auto mb-2 select-none">
-                  <CheckCircle size={24} />
-                </div>
-                <h5 className="font-bold text-slate-800 text-xs">GRIEVANCE RECORD GENERATED SUCCESSFULLY!</h5>
-                <p className="text-[10px] text-slate-400 font-mono">Assigned automatic complaint index ticket key. Ward coordinator tracking live.</p>
-              </div>
-            ) : (
-              <form onSubmit={handleGrievanceSubmit} className="space-y-3 text-xs text-slate-700">
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Complaint Title</label>
-                  <input 
-                    type="text" 
-                    required
-                    placeholder="e.g. Broken septic leak near primary school" 
-                    value={griTitle}
-                    onChange={(e) => setGriTitle(e.target.value)}
-                    className="w-full text-xs p-2 rounded-lg border border-slate-200 mt-1"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Category Sector</label>
-                    <select 
-                      value={griCategory}
-                      onChange={(e) => setGriCategory(e.target.value as any)}
-                      className="w-full text-xs p-2 rounded-lg border border-slate-200 mt-1 bg-white"
-                    >
-                      <option value="Road">Road Condition (சாலைகள்)</option>
-                      <option value="Water">Water Issues (குடிநீர்)</option>
-                      <option value="Government Services">Government Services</option>
-                      <option value="Welfare Request">Welfare Benefit request</option>
-                      <option value="Suggestion">Voluntary Suggestion</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Attach Photo Scene</label>
-                    <select 
-                      value={griPhoto}
-                      onChange={(e) => setGriPhoto(e.target.value)}
-                      className="w-full text-xs p-2 rounded-lg border border-slate-200 mt-1 bg-white"
-                    >
-                      <option value="https://images.unsplash.com/photo-1515162305285-0293e4767cc2?w=500">Pothole Block (சாலை பள்ளம்)</option>
-                      <option value="https://images.unsplash.com/photo-1588615419957-bfcca82edba1?w=500">Broken Water Valve (தண்ணீர் குழாய்)</option>
-                      <option value="https://images.unsplash.com/photo-1517404212728-19d709228516?w=500">Trash pile up (குப்பை குவியல்)</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Detailed Description of Hazard</label>
-                  <textarea 
-                    rows={3} 
-                    required
-                    placeholder="Please specify address markers, local hazards, and immediate risks to children/seniors..." 
-                    value={griDesc}
-                    onChange={(e) => setGriDesc(e.target.value)}
-                    className="w-full text-xs p-2 rounded-lg border border-slate-200 mt-1"
-                  ></textarea>
-                </div>
-
-                <div className="bg-[#D62828]/5 border-l-2 border-brand-red p-2 rounded text-[9px] font-mono leading-relaxed text-slate-500">
-                  <span>* Notice: GPS coordinates matching your district ({currentUser.district}) will be logged with this request to deter frivolous filing.</span>
-                </div>
-
-                <button 
-                  type="submit"
-                  className="w-full bg-[#D62828] hover:bg-[#121212] py-2 rounded-lg text-white font-extrabold uppercase tracking-wider text-xs transition"
-                >
-                  Deploy Grievance Pipeline
-                </button>
-              </form>
-            )}
-
-            <div className="space-y-2 border-t border-slate-100 pt-2 select-none">
-              <h5 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest font-mono">YOUR RECENT FILED GRIVANCES</h5>
-              
-              {grievances.filter(g => g.userId === currentUser.id).length === 0 ? (
-                <p className="text-[10px] text-slate-400 italic">No grievances filed by your account yet.</p>
-              ) : (
-                <div className="space-y-1.5 max-h-[140px] overflow-y-auto no-scrollbar">
-                  {grievances.filter(g => g.userId === currentUser.id).map(g => (
-                    <div key={g.id} className="bg-slate-50 p-2 rounded-lg border border-slate-200/60 text-[10px] space-y-1">
-                      <div className="flex justify-between items-center text-[9px] font-mono">
-                        <span className="font-bold text-[#D62828]">{g.complaintNumber}</span>
-                        <span className="bg-amber-100 text-amber-700 font-bold px-1 rounded uppercase">{g.status}</span>
-                      </div>
-                      <p className="font-bold text-slate-800 leading-tight">{g.title}</p>
-                      {g.adminResponse && (
-                        <p className="text-emerald-700 bg-emerald-50 p-1 rounded italic leading-loose text-[9px]">
-                          <strong>Action log:</strong> "{g.adminResponse}"
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-          </div>
-        </div>
-      )}
-
-      {/* 3. Emergency Blood Donor Network Overlay */}
-      {activeSubModal === 'blood' && (
-        <div className="absolute inset-0 bg-[#121212]/80 backdrop-blur-xs z-40 flex flex-col justify-end">
-          <div className="bg-white rounded-t-3xl p-4 space-y-4 max-h-[85%] overflow-y-auto no-scrollbar font-medium">
-            
-            <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-              <h4 className="font-display font-extrabold text-red-600 text-xs uppercase tracking-wide flex items-center space-x-1.5">
-                <Droplet className="animate-pulse mr-1" size={15} />
-                <span>Emergency Blood Donor Directory</span>
-              </h4>
-              <button onClick={() => setActiveSubModal('none')} className="text-slate-400 hover:text-slate-600 transition">
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Register yourself block */}
-            <div className="bg-red-50 p-3 rounded-2xl border border-red-100 space-y-2">
-              <p className="text-[10px] text-red-900 leading-relaxed font-sans">
-                Are you willing to save lives during medical emergencies? Register your blood type in the regional independent network directory.
-              </p>
-              
-              {bloodRegSuccess ? (
-                <p className="text-xs text-green-700 font-extrabold flex items-center">
-                  ✓ Registered live in regional blood bank directory!
-                </p>
-              ) : (
-                <button 
-                  onClick={handleAddBloodDonorSelf}
-                  className="bg-[#D62828] text-white font-bold text-[9px] uppercase px-3 py-1 rounded transition hover:bg-zinc-950"
-                >
-                  List My Profile as Available
-                </button>
-              )}
-            </div>
-
-            {/* Filter controls */}
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest font-mono">Needed Blood Type</label>
-                <select 
-                  value={selectedBloodGroup} 
-                  onChange={(e) => setSelectedBloodGroup(e.target.value as any)}
-                  className="w-full text-xs p-2 rounded-lg border border-slate-200 mt-1 bg-white"
-                >
-                  <option value="A+">A+</option>
-                  <option value="B+">B+</option>
-                  <option value="O+">O+</option>
-                  <option value="AB+">AB+</option>
-                  <option value="A-">A-</option>
-                  <option value="B-">B-</option>
-                  <option value="O-">O-</option>
-                  <option value="AB-">AB-</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest font-mono">Region District</label>
-                <select 
-                  value={selectedBloodDistrict} 
-                  onChange={(e) => setSelectedBloodDistrict(e.target.value)}
-                  className="w-full text-xs p-2 rounded-lg border border-slate-200 mt-1 bg-white"
-                >
-                  {TAMIL_NADU_GEOGRAPHY.map(g => (
-                    <option key={g.id} value={g.name}>{g.name}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Directory list of available matching donors */}
-            <div className="space-y-2 pt-2 select-none">
-              <h5 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest font-mono">AVAILABLE MATCHING DONORS</h5>
-              
-              {(() => {
-                const results = bloodDonors.filter(d => d.bloodGroup === selectedBloodGroup && d.district === selectedBloodDistrict);
-                if (results.length === 0) {
-                  return (
-                    <div className="bg-slate-50 p-4 border border-dashed rounded-xl text-center select-none text-[10px] text-slate-400">
-                      No matching available donors found in {selectedBloodDistrict} for {selectedBloodGroup} currently. Try filtering another group!
-                    </div>
-                  );
-                }
-                return (
-                  <div className="space-y-1.5 max-h-[180px] overflow-y-auto no-scrollbar">
-                    {results.map(don => (
-                      <div key={don.id} className="bg-white p-2.5 rounded-xl border border-slate-200/60 flex items-center justify-between">
-                        <div className="space-y-0.5">
-                          <h6 className="font-bold text-slate-800 text-xs flex items-center">{don.fullName}</h6>
-                          <p className="text-[9px] font-mono text-slate-400">Region: {don.district} • Gained status: Active</p>
-                        </div>
-
-                        <div className="flex items-center space-x-2">
-                          <span className="bg-brand-red text-white font-mono font-bold text-[10px] h-6 px-1.5 rounded flex items-center justify-center">
-                            {don.bloodGroup}
-                          </span>
-                          
-                          <a 
-                            href={`tel:${don.mobileNumber}`} 
-                            onClick={(e) => {
-                              e.preventDefault();
-                              alert(`Calling Registered Emergency Donor ${don.fullName} at +91 ${don.mobileNumber}`);
-                            }}
-                            className="bg-[#121212] text-white p-1.5 rounded-lg transition hover:bg-[#28A745]"
-                          >
-                            <Phone size={12} />
-                          </a>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                );
-              })()}
-            </div>
-
-          </div>
-        </div>
-      )}
-
-      {/* 4. Youth Job Portal Overlay */}
-      {activeSubModal === 'jobs' && (
-        <div className="absolute inset-0 bg-[#121212]/80 backdrop-blur-xs z-40 flex flex-col justify-end">
-          <div className="bg-white rounded-t-3xl p-4 space-y-3 max-h-[85%] overflow-y-auto no-scrollbar font-medium">
-            
-            <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-              <h4 className="font-display font-extrabold text-indigo-700 text-xs uppercase tracking-wide flex items-center">
-                <Briefcase className="mr-1.5" size={15} />
-                <span>Youth Employment Liaison Directory</span>
-              </h4>
-              <button onClick={() => setActiveSubModal('none')} className="text-slate-400 hover:text-slate-600 transition">
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Filter buttons */}
-            <div className="flex space-x-1 overflow-x-auto no-scrollbar py-1">
-              {['All', 'IT', 'Retail', 'Driver/Delivery', 'Services'].map(cat => (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedJobCategory(cat)}
-                  className={`px-2.5 py-1 rounded-full text-[9px] font-bold shrink-0 transition ${
-                    selectedJobCategory === cat ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-
-            {/* Jobs list */}
-            <div className="space-y-2 max-h-[280px] overflow-y-auto no-scrollbar pr-1 select-none">
-              {(() => {
-                const results = selectedJobCategory === 'All' ? jobs : jobs.filter(j => j.category === selectedJobCategory);
-                if (results.length === 0) {
-                  return (
-                    <p className="text-center text-[10px] text-slate-400 py-6">No active vacancies listed in this category currently.</p>
-                  );
-                }
-                return results.map(jb => (
-                  <div key={jb.id} className="bg-slate-50 border border-slate-100 p-3 rounded-2xl space-y-2 text-xs">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h5 className="font-extrabold text-slate-800 text-xs leading-none">{jb.title}</h5>
-                        <p className="text-[10px] font-bold text-slate-400 mt-1">{jb.companyName}</p>
-                      </div>
-                      <span className="bg-indigo-50 text-indigo-600 text-[9px] font-bold uppercase py-0.5 px-2 rounded-full font-mono">
-                        {jb.salaryRange}
-                      </span>
-                    </div>
-
-                    <p className="text-[10px] text-slate-600 leading-normal">{jb.description}</p>
-
-                    <div className="flex flex-wrap gap-1">
-                      {jb.skillsRequired.map((sk, idx) => (
-                        <span key={idx} className="bg-white border text-[8px] font-mono text-slate-500 py-0.5 px-1.5 rounded">
-                          {sk}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="border-t border-dashed border-slate-200 pt-2 flex justify-between items-center mt-2 font-mono text-[9px]">
-                      <span className="text-slate-400">Liaison: {jb.postedBy}</span>
-                      <button 
-                        onClick={() => alert(`Simulated Application sent successfully for ${jb.title} at ${jb.companyName}! Employer will contact your registered mobile +91 ${currentUser.mobileNumber}`)}
-                        className="bg-indigo-600 hover:bg-slate-900 text-white font-extrabold py-1 px-3 rounded-lg uppercase tracking-wider transition text-[9px]"
-                      >
-                        Apply Instantly
-                      </button>
-                    </div>
-                  </div>
-                ));
-              })()}
-            </div>
-
-          </div>
-        </div>
-      )}
-
-      {/* 5. Business Directory Popup */}
-      {activeSubModal === 'businesses' && (
-        <div className="absolute inset-0 bg-[#121212]/80 backdrop-blur-xs z-40 flex flex-col justify-end">
-          <div className="bg-white rounded-t-3xl p-4 space-y-3 max-h-[85%] overflow-y-auto no-scrollbar font-medium">
-            
-            <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-              <h4 className="font-display font-extrabold text-amber-600 text-xs uppercase tracking-wide flex items-center">
-                <Building className="mr-1.5" size={15} />
-                <span>Featured Business & Crafts Registry</span>
-              </h4>
-              <button onClick={() => setActiveSubModal('none')} className="text-slate-400 hover:text-slate-600 transition">
-                <X size={18} />
-              </button>
-            </div>
-
-            <p className="text-[10px] text-slate-500 leading-tight">Support local cottage units, weavers, and merchants. Promoting direct community transactions bypasses middleman costs.</p>
-
-            <div className="flex space-x-2">
-              <input 
-                type="text" 
-                placeholder="Search business name or products..." 
-                value={bizSearch}
-                onChange={(e) => setBizSearch(e.target.value)}
-                className="flex-1 text-xs p-2 rounded-lg border border-slate-200 bg-slate-50"
-              />
-              <button 
-                onClick={() => setFeaturedFilter(f => !f)}
-                className={`px-3 py-1 rounded-lg text-[9px] font-bold ${featuredFilter ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-600'}`}
-              >
-                ★ Featured
-              </button>
-            </div>
-
-            <div className="space-y-2 max-h-[200px] overflow-y-auto no-scrollbar select-none">
-              {(() => {
-                let filtered = businesses;
-                if (bizSearch) {
-                  filtered = filtered.filter(b => b.businessName.toLowerCase().includes(bizSearch.toLowerCase()) || b.description.toLowerCase().includes(bizSearch.toLowerCase()));
-                }
-                if (featuredFilter) {
-                  filtered = filtered.filter(b => b.isFeatured);
-                }
-
-                if (filtered.length === 0) {
-                  return (
-                    <p className="text-center text-[10px] text-slate-400 py-6">No businesses match the search criteria.</p>
-                  );
-                }
-
-                return filtered.map(b => (
-                  <div key={b.id} className="bg-white border border-slate-100 p-2.5 rounded-xl flex space-x-3.5 hover:border-slate-300 transition text-xs">
-                    {b.logoUrl && (
-                      <img 
-                        src={b.logoUrl} 
-                        alt="Logo" 
-                        className="w-12 h-12 rounded-lg object-cover shrink-0"
-                        referrerPolicy="no-referrer"
-                      />
-                    )}
-                    <div className="flex-1 space-y-1">
-                      <div className="flex justify-between items-center leading-none">
-                        <span className="font-extrabold text-slate-800 text-xs">{b.businessName}</span>
-                        {b.isFeatured && <span className="text-[7px] bg-amber-50 text-amber-700 font-extrabold uppercase px-1 rounded">★ Featured</span>}
-                      </div>
-                      <p className="text-[10px] text-zinc-500">{b.category} • Location: {b.address}</p>
-                      <p className="text-[10px] text-slate-600 font-sans italic">"{b.description}"</p>
-                      
-                      <div className="flex justify-between items-center pt-1 font-mono text-[9px]">
-                        <span className="text-slate-400">Owner: {b.ownerName}</span>
-                        <a 
-                          href={`tel:${b.contactNumber}`} 
-                          onClick={(e) => {
-                            e.preventDefault();
-                            alert(`Contacting Business Owner ${b.ownerName} at +91 ${b.contactNumber}`);
-                          }}
-                          className="text-[#D62828] font-bold font-mono tracking-wide"
-                        >
-                          Call Owner
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                ));
-              })()}
-            </div>
-
-          </div>
-        </div>
-      )}
-
-      {/* 6. Fundraising & Donations Campaign Modal */}
-      {activeSubModal === 'donations' && (
-        <div className="absolute inset-0 bg-[#121212]/80 backdrop-blur-xs z-40 flex flex-col justify-end">
-          <div className="bg-white rounded-t-3xl p-4 space-y-3 max-h-[85%] overflow-y-auto no-scrollbar font-medium">
-            
-            <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-              <h4 className="font-display font-extrabold text-rose-600 text-xs uppercase tracking-wide flex items-center">
-                <HeartHandshake className="mr-1.5" size={15} />
-                <span>Welfare direct Scholarship Trust</span>
-              </h4>
-              <button onClick={() => setActiveSubModal('none')} className="text-slate-400 hover:text-slate-600 transition">
-                <X size={18} />
-              </button>
-            </div>
-
-            {donationSuccess ? (
-              <div className="text-center p-6 space-y-2">
-                <div className="bg-[#28A745]/10 text-[#28A745] h-10 w-10 rounded-full flex items-center justify-center mx-auto mb-2">
-                  <Heart size={20} className="fill-[#28A745]" />
-                </div>
-                <h5 className="font-bold text-slate-800 text-xs">OFFICIAL DEPOSIT TRANSFERRED!</h5>
-                <p className="text-[10px] text-slate-400 font-mono">Your transaction of ₹{donationAmount} finalized securely. Receipts generated for Tax Exemption certificates.</p>
-              </div>
-            ) : (
-              <div className="space-y-4 text-xs select-none">
-                <p className="text-[10px] text-slate-500 leading-normal">
-                  Support localized, vetted campaigns directly tracked and audited on-platform. 100% of proceeds reach target beneficiaries.
-                </p>
-
-                {/* Campaigns selector cards */}
-                <div className="space-y-2">
-                  {campaigns.map(camp => (
-                    <button
-                      key={camp.id}
-                      onClick={() => {
-                        setSelectedCampaignId(camp.id);
-                        setSelectedCampaignTitle(camp.title);
-                      }}
-                      className={`w-full text-left p-3 rounded-2xl border transition block space-y-1.5 ${
-                        selectedCampaignId === camp.id ? 'border-[#D62828] bg-red-50/20' : 'border-slate-100 hover:border-slate-300'
-                      }`}
-                    >
-                      <h5 className="font-bold text-slate-800 text-[11px] leading-tight">
-                        {language === 'en' ? camp.title : camp.titleTa}
-                      </h5>
-                      <div className="space-y-1 font-mono text-[9px]">
-                        <div className="flex justify-between text-slate-500">
-                          <span>Target: ₹{camp.targetAmount.toLocaleString()}</span>
-                          <span className="font-bold text-[#D62828]">{Math.floor((camp.raisedAmount / camp.targetAmount) * 100)}% Gained</span>
-                        </div>
-                        {/* Progress Bar */}
-                        <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
-                          <div className="bg-[#D62828] h-full" style={{ width: `${Math.floor((camp.raisedAmount / camp.targetAmount) * 100)}%` }}></div>
-                        </div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-
-                {selectedCampaignId && (
-                  <div className="space-y-2 border-t border-slate-100 pt-2 select-none">
-                    <p className="font-bold text-slate-700 text-[10px] uppercase font-mono">Select Donation Amount</p>
-                    <div className="grid grid-cols-4 gap-2">
-                      {[100, 500, 1000, 5000].map(amt => (
-                        <button
-                          key={amt}
-                          onClick={() => setDonationAmount(amt)}
-                          className={`py-1.5 rounded-lg text-xs font-mono font-bold transition ${
-                            donationAmount === amt ? 'bg-[#121212] text-[#FFC107]' : 'bg-slate-100 text-slate-600'
-                          }`}
-                        >
-                          ₹{amt}
-                        </button>
-                      ))}
-                    </div>
-
-                    <button 
-                      onClick={() => handleMakeDonation(donationAmount)}
-                      className="w-full bg-[#D62828] hover:bg-slate-900 py-2 rounded-xl text-white font-extrabold text-xs uppercase tracking-wider mt-2 transition"
-                    >
-                      Process UPI Welfare Transfer
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-
-          </div>
-        </div>
-      )}
-
-      {/* 7. Educational Guidance Overlay */}
-      {activeSubModal === 'training' && (
-        <div className="absolute inset-0 bg-[#121212]/80 backdrop-blur-xs z-40 flex flex-col justify-end">
-          <div className="bg-white rounded-t-3xl p-4 space-y-3 max-h-[85%] overflow-y-auto no-scrollbar font-medium">
-            
-            <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-              <h4 className="font-display font-extrabold text-emerald-700 text-xs uppercase tracking-wide flex items-center">
-                <BookOpen className="mr-1.5" size={15} />
-                <span>Scholarships & Career Academy</span>
-              </h4>
-              <button onClick={() => setActiveSubModal('none')} className="text-slate-400 hover:text-slate-600 transition">
-                <X size={18} />
-              </button>
-            </div>
-
-            <p className="text-[10px] text-slate-500 leading-normal mb-2">Access free career seminars, language courses, and trust-funded high-school/college scholarships aimed at poverty alleviation.</p>
-
-            <div className="space-y-4 select-none">
-              {INITIAL_COURSES.map(course => (
-                <div key={course.id} className="bg-slate-50 border border-slate-100 p-3 rounded-2xl space-y-2 text-xs">
-                  <div className="flex justify-between items-start">
-                    <span className="bg-emerald-100 text-emerald-800 text-[8px] font-extrabold uppercase px-1.5 py-0.5 rounded">
-                      {course.type}
-                    </span>
-                    <span className="text-[9px] font-mono text-slate-400">{course.duration}</span>
-                  </div>
-
-                  <h5 className="font-extrabold text-slate-800 text-xs leading-tight">
-                    {language === 'en' ? course.title : course.titleTa}
-                  </h5>
-
-                  <p className="text-[10px] text-slate-600 leading-relaxed font-sans mt-1">{course.description}</p>
-                  
-                  <div className="bg-white p-1.5 rounded border border-slate-200/50 text-[9px] font-mono text-slate-500">
-                    <p><strong>Eligibility:</strong> {course.eligibility}</p>
-                    <p className="mt-0.5"><strong>Provider:</strong> {course.provider}</p>
-                  </div>
-
-                  <div className="flex justify-end pt-1">
-                    <button 
-                      onClick={() => alert(`Simulated Registration to course: "${course.title}" completed. Details sent to registered email!`)}
-                      className="bg-emerald-700 hover:bg-slate-900 text-white font-extrabold py-1 px-3 rounded-lg uppercase text-[9px] tracking-wider transition"
-                    >
-                      Register Live
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-          </div>
-        </div>
-      )}
-
-      {/* 8. Referral & invitation code overlay */}
-      {activeSubModal === 'referrals' && (
-        <div className="absolute inset-0 bg-[#121212]/80 backdrop-blur-xs z-40 flex flex-col justify-end">
-          <div className="bg-white rounded-t-3xl p-4 space-y-4 max-h-[85%] overflow-y-auto no-scrollbar font-medium">
-            
-            <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-              <h4 className="font-display font-extrabold text-violet-700 text-xs uppercase tracking-wide flex items-center">
-                <Award className="mr-1.5 text-violet-600" size={15} />
-                <span>Referral Invite program</span>
-              </h4>
-              <button onClick={() => setActiveSubModal('none')} className="text-slate-400 hover:text-slate-600 transition">
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="text-center space-y-2 p-3 bg-violet-50 rounded-2xl border border-violet-100 select-none">
-              <p className="text-[10px] text-violet-950 leading-relaxed">
-                Invite friends and neighbors in your ward. Help expand the volunteer network to earn recognition badges and points on the statewide leaderboard!
-              </p>
-
-              <div>
-                <span className="text-[8px] text-slate-400 uppercase font-mono block">YOUR EXCLUSIVE REFERRAL KEY</span>
-                <div className="bg-[#121212] tracking-widest text-[#FFC107] font-mono text-sm py-2 px-6 rounded-xl font-black inline-block mt-1">
-                  {currentUser.referralCode || "REG99X"}
-                </div>
-              </div>
-
-              <button 
-                onClick={() => {
-                  navigator.clipboard.writeText(`Join SAIDAI IMRAN PUBLIC CONNECT! Register with my Referral Key: ${currentUser.referralCode}`);
-                  alert('Referral Invite Link copied to clipboard!');
-                }}
-                className="bg-violet-700 hover:bg-violet-800 text-white font-bold text-[9px] uppercase tracking-wider py-1.5 px-4 rounded-xl transition"
-              >
-                Copy Invite Link
-              </button>
-            </div>
-
-            {/* Top Recruiters list */}
-            <div className="space-y-2 pt-2">
-              <h5 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest font-mono">SAIDAI IMRAN PUBLIC CONNECT VOLUNTEERS</h5>
-              
-              <div className="space-y-1.5 max-h-[140px] overflow-y-auto no-scrollbar">
-                {VOLUNTEER_LEADERBOARD.map((usr, index) => (
-                  <div key={index} className="bg-slate-50 p-2 rounded-xl flex items-center justify-between text-xs">
-                    <div className="flex items-center space-x-2.5">
-                      <span className="font-mono text-[10px] font-bold text-[#D62828]">#{index + 1}</span>
-                      <img 
-                        src={usr.avatar} 
-                        alt="" 
-                        className="w-7 h-7 rounded-full object-cover shrink-0"
-                        referrerPolicy="no-referrer"
-                      />
-                      <div>
-                        <h6 className="font-bold text-slate-800 leading-none">{usr.name}</h6>
-                        <p className="text-[8px] font-mono text-slate-400">Total Enrolls: {usr.tasksCount * 3}</p>
-                      </div>
-                    </div>
-
-                    <span className="font-mono font-bold text-[#28A745] text-xs">+{usr.points} ★ Points</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-          </div>
-        </div>
-      )}
-
-      {/* 9. Ticket QR Code Overlay */}
-      {activeSubModal === 'ticket-qr' && selectedTicketEventId && (
-        <div className="absolute inset-0 bg-[#121212]/80 backdrop-blur-xs z-40 flex flex-col justify-end select-none">
-          <div className="bg-white rounded-t-3xl p-4 space-y-4 max-h-[85%] overflow-y-auto no-scrollbar font-medium">
-            
-            <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-              <h4 className="font-display font-extrabold text-slate-800 text-xs uppercase tracking-wide">
-                🇮🇳 Event Attendance Token
-              </h4>
-              <button onClick={() => setActiveSubModal('none')} className="text-slate-400 hover:text-slate-600 transition">
-                <X size={18} />
-              </button>
-            </div>
-
-            {(() => {
-              const matchedEvt = events.find(e => e.id === selectedTicketEventId);
-              if (!matchedEvt) return null;
-              return (
-                <div className="space-y-4 text-center select-none">
-                  <div className="bg-slate-100 p-4 rounded-3xl inline-block border-2 border-brand-red select-none">
-                    <QrCode size={140} className="text-zinc-950 mx-auto" />
-                    <p className="text-[9px] font-mono mt-2 text-slate-500">SURVEY: {matchedEvt.qrCodeSurvey}</p>
-                  </div>
-
-                  <div className="space-y-1">
-                    <h5 className="font-bold text-slate-800 text-xs">
-                      {language === 'en' ? matchedEvt.title : matchedEvt.titleTa}
-                    </h5>
-                    <p className="text-[10px] text-[#D62828] font-semibold font-mono">Date: {matchedEvt.date} • {matchedEvt.time}</p>
-                    <p className="text-[10px] text-slate-500">Hold QR at Entrance checkin scanner for instant digital register marking.</p>
-                  </div>
-
-                  <button 
-                    onClick={() => {
-                      alert('Pass Ticket PNG saved to local photos storage successfully!');
-                      setActiveSubModal('none');
-                    }}
-                    className="w-full bg-[#121212] hover:bg-brand-red py-2 text-white font-bold uppercase text-[9px] tracking-wider rounded-xl transition flex items-center justify-center space-x-1"
-                  >
-                    <Download size={12} />
-                    <span>Save Ticket receipt To Devices</span>
-                  </button>
-                </div>
-              );
-            })()}
-
-          </div>
-        </div>
-      )}
-
     </div>
   );
 }
