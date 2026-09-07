@@ -10,7 +10,7 @@ export function Welcome({ navigate }: { navigate: (s: Screen, params?: any) => v
       
       <div className="flex-1 p-8 flex flex-col justify-center relative z-10">
         <div className="mb-10 text-center">
-          <h1 className="text-4xl sm:text-5xl font-bold text-black mb-4 uppercase tracking-tighter leading-tight break-words">Chennai Saidapet<br/><span className="text-[#D71920]">Ward</span></h1>
+          <h1 className="text-4xl sm:text-5xl font-bold text-black mb-4 uppercase tracking-tighter leading-tight break-words">Saidai Imran<br/><span className="text-[#D71920]">Public Connect</span></h1>
           <p className="text-black font-bold text-sm uppercase tracking-widest bg-white inline-block px-4 py-2 border-2 border-black shadow-[4px_4px_0_rgba(0,0,0,1)]">Civic Engagement</p>
         </div>
 

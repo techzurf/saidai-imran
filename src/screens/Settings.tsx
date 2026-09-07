@@ -38,7 +38,7 @@ export function Settings({ navigate }: { navigate: (s: Screen, params?: any) => 
         </div>
 
         <div className="text-center text-xs text-gray-400 font-medium">
-          <p>Chennai Saidapet Ward App</p>
+          <p>Saidai Imran Public Connect App</p>
           <p>Version 1.0.0</p>
         </div>
       </div>

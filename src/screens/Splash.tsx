@@ -26,7 +26,7 @@ export function Splash({ navigate }: { navigate: (s: Screen, params?: any) => vo
           <Building2 size={56} className="text-white" />
         </div>
         <h1 className="text-4xl font-bold text-white mb-2 uppercase tracking-widest text-center leading-tight">
-          Chennai Saidapet<br/><span className="text-[#FFD400]">Ward</span>
+          Saidai Imran<br/><span className="text-[#FFD400]">Public Connect</span>
         </h1>
         <p className="text-[#FFFFFF] text-sm uppercase tracking-widest font-bold">
           Civic Engagement Platform

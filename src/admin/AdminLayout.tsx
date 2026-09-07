@@ -40,8 +40,8 @@ export function AdminLayout({ children, currentPath, onNavigate }: AdminLayoutPr
       )}>
         <div className="h-16 flex items-center px-4 border-b-4 border-[#D71920] justify-between">
           <h1 className="font-bold text-lg uppercase tracking-widest leading-tight">
-            Chennai Saidapet<br/>
-            <span className="text-[#FFD400]">Ward Admin</span>
+            Saidai Imran<br/>
+            <span className="text-[#FFD400]">Public Connect Admin</span>
           </h1>
           <button className="lg:hidden text-white" onClick={() => setIsMobileMenuOpen(false)}>
             <X size={24} />
